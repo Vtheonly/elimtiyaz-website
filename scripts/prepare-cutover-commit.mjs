@@ -42,9 +42,9 @@ import { join } from "node:path";
 export const TARGET_URL_ENV = "SUPABASE_TARGET_URL";
 export const TARGET_KEY_ENV = "SUPABASE_TARGET_PUBLISHABLE_KEY";
 
-export const CURRENT_LIVE_PROJECT_REF = "vebfehrpzajhstyhinnw";
+export const CURRENT_LIVE_PROJECT_REF = "gvuvibcsfjhwcjikgxql";
 export const CURRENT_LIVE_URL = `https://${CURRENT_LIVE_PROJECT_REF}.supabase.co`;
-export const CURRENT_LIVE_KEY = "sb_publishable_IPUtQMYQzr1wNnfGTcl5MA_wuz3RUdg";
+export const CURRENT_LIVE_KEY = "sb_publishable_d-0XZQsTuzr3r2-kFxw-rA__BuQAvAa";
 
 export const FILES = Object.freeze({
   publicConfig: "src/lib/public-config.ts",
@@ -115,25 +115,28 @@ export function buildCutoverPlan(env, reader, { allowLegacyAnonJwt = false, cuto
   const push = (file, find, replace, description) => edits.push({ file, find, replace, description });
 
   // 1. public-config.ts — the committed defaults + the dated doc note.
+  // (Post-T-614 re-pin: the live identity is now gvuvibcsfjhwcjikgxql; the
+  // anchors track the CURRENT tree so the next cutover stays drift-refusing.)
   push(
     FILES.publicConfig,
-    `  // T-516 / CONFIG-500 (2026-10-13): cutover to the current live project
-  // \`vebfehrpzajhstyhinnw\` (live since 2026-09-17). The previous default
-  // pointed at the abandoned \`hkvkefubghbbotgnteir\` project, which broke
-  // every fresh clone of the portal.
-  NEXT_PUBLIC_SUPABASE_URL: "https://vebfehrpzajhstyhinnw.supabase.co",`,
-    `  // T-614 (hub lane, ${date}): the relocation cutover — the committed
+    `  // T-614 (hub lane, 2026-11-22): the relocation cutover — the committed
   // default re-points from \`vebfehrpzajhstyhinnw\` (live 2026-09-17 → the
-  // relocation window) to \`<NEW_REF>\`. History: T-516 / CONFIG-500
+  // relocation window) to \`gvuvibcsfjhwcjikgxql\`. History: T-516 / CONFIG-500
   // (2026-10-13) cut over from the abandoned \`hkvkefubghbbotgnteir\`
   // project; that project's key remains a permanent scan target (t-516).
+  NEXT_PUBLIC_SUPABASE_URL: "https://gvuvibcsfjhwcjikgxql.supabase.co",`,
+    `  // Cutover (${date}): the committed default re-points from
+  // \`gvuvibcsfjhwcjikgxql\` (live 2026-11-22 → this window) to
+  // \`<NEW_REF>\`. History: T-614 (2026-11-22) relocated from
+  // \`vebfehrpzajhstyhinnw\` (itself the T-516 / CONFIG-500 2026-10-13
+  // successor of the abandoned \`hkvkefubghbbotgnteir\` project).
   NEXT_PUBLIC_SUPABASE_URL: "<NEW_URL>",`,
     "public-config.ts: the URL default + the dated doc note",
   );
   push(
     FILES.publicConfig,
     `  NEXT_PUBLIC_SUPABASE_ANON_KEY:
-    "sb_publishable_IPUtQMYQzr1wNnfGTcl5MA_wuz3RUdg",`,
+    "sb_publishable_d-0XZQsTuzr3r2-kFxw-rA__BuQAvAa",`,
     `  NEXT_PUBLIC_SUPABASE_ANON_KEY:
     "<NEW_KEY>",`,
     "public-config.ts: the publishable-key default",
@@ -142,13 +145,13 @@ export function buildCutoverPlan(env, reader, { allowLegacyAnonJwt = false, cuto
   // 2. t-516 — the pinning constants (the URL derives from the ref).
   push(
     FILES.t516,
-    `const CURRENT_LIVE_PROJECT_REF = "vebfehrpzajhstyhinnw";`,
+    `const CURRENT_LIVE_PROJECT_REF = "gvuvibcsfjhwcjikgxql";`,
     `const CURRENT_LIVE_PROJECT_REF = "<NEW_REF>";`,
     "t-516: CURRENT_LIVE_PROJECT_REF re-pinned",
   );
   push(
     FILES.t516,
-    `const CURRENT_LIVE_PUBLISHABLE_KEY = "sb_publishable_IPUtQMYQzr1wNnfGTcl5MA_wuz3RUdg";`,
+    `const CURRENT_LIVE_PUBLISHABLE_KEY = "sb_publishable_d-0XZQsTuzr3r2-kFxw-rA__BuQAvAa";`,
     `const CURRENT_LIVE_PUBLISHABLE_KEY = "<NEW_KEY>";`,
     "t-516: CURRENT_LIVE_PUBLISHABLE_KEY re-pinned",
   );
@@ -156,7 +159,7 @@ export function buildCutoverPlan(env, reader, { allowLegacyAnonJwt = false, cuto
   // 3. t-096 — the committed-default URL pin.
   push(
     FILES.t096,
-    `expect(env.NEXT_PUBLIC_SUPABASE_URL).toBe("https://vebfehrpzajhstyhinnw.supabase.co");`,
+    `expect(env.NEXT_PUBLIC_SUPABASE_URL).toBe("https://gvuvibcsfjhwcjikgxql.supabase.co");`,
     `expect(env.NEXT_PUBLIC_SUPABASE_URL).toBe("<NEW_URL>");`,
     "t-096: the URL pin re-pinned",
   );
@@ -164,13 +167,13 @@ export function buildCutoverPlan(env, reader, { allowLegacyAnonJwt = false, cuto
   // 4. .env.example — the two Supabase lines.
   push(
     FILES.envExample,
-    `NEXT_PUBLIC_SUPABASE_URL=https://vebfehrpzajhstyhinnw.supabase.co`,
+    `NEXT_PUBLIC_SUPABASE_URL=https://gvuvibcsfjhwcjikgxql.supabase.co`,
     `NEXT_PUBLIC_SUPABASE_URL=<NEW_URL>`,
     ".env.example: the URL line",
   );
   push(
     FILES.envExample,
-    `NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_IPUtQMYQzr1wNnfGTcl5MA_wuz3RUdg`,
+    `NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_d-0XZQsTuzr3r2-kFxw-rA__BuQAvAa`,
     `NEXT_PUBLIC_SUPABASE_ANON_KEY=<NEW_KEY>`,
     ".env.example: the key line",
   );

@@ -34,9 +34,9 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
-const CURRENT_LIVE_PROJECT_REF = "vebfehrpzajhstyhinnw";
+const CURRENT_LIVE_PROJECT_REF = "gvuvibcsfjhwcjikgxql";
 const CURRENT_LIVE_SUPABASE_URL = `https://${CURRENT_LIVE_PROJECT_REF}.supabase.co`;
-const CURRENT_LIVE_PUBLISHABLE_KEY = "sb_publishable_IPUtQMYQzr1wNnfGTcl5MA_wuz3RUdg";
+const CURRENT_LIVE_PUBLISHABLE_KEY = "sb_publishable_d-0XZQsTuzr3r2-kFxw-rA__BuQAvAa";
 
 const ABANDONED_OLD_PROJECT_REF = "hkvkefubghbbotgnteir";
 const ABANDONED_OLD_PUBLISHABLE_KEY = "sb_publishable_YJR7u7BgicV1QZRnc1WdHA_BkGzfVgo";

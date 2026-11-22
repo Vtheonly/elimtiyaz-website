@@ -82,14 +82,15 @@
  */
 
 export const PUBLIC_CONFIG_DEFAULTS = {
-  // T-516 / CONFIG-500 (2026-10-13): cutover to the current live project
-  // `vebfehrpzajhstyhinnw` (live since 2026-09-17). The previous default
-  // pointed at the abandoned `hkvkefubghbbotgnteir` project, which broke
-  // every fresh clone of the portal.
-  NEXT_PUBLIC_SUPABASE_URL: "https://vebfehrpzajhstyhinnw.supabase.co",
+  // T-614 (hub lane, 2026-11-22): the relocation cutover — the committed
+  // default re-points from `vebfehrpzajhstyhinnw` (live 2026-09-17 → the
+  // relocation window) to `gvuvibcsfjhwcjikgxql`. History: T-516 / CONFIG-500
+  // (2026-10-13) cut over from the abandoned `hkvkefubghbbotgnteir`
+  // project; that project's key remains a permanent scan target (t-516).
+  NEXT_PUBLIC_SUPABASE_URL: "https://gvuvibcsfjhwcjikgxql.supabase.co",
   // New-format publishable key (preferred); see the migration note above.
   NEXT_PUBLIC_SUPABASE_ANON_KEY:
-    "sb_publishable_IPUtQMYQzr1wNnfGTcl5MA_wuz3RUdg",
+    "sb_publishable_d-0XZQsTuzr3r2-kFxw-rA__BuQAvAa",
   // Firebase web (FCM) — public web config for project elimtiyaz-production.
   // T-519 / CONFIG-501 (2026-10-13): cutover from the OLD `elimtiyaz-android`
   // project (which had NO web app registered — the known app id was the

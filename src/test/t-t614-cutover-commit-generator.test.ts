@@ -30,8 +30,10 @@ import {
   main,
 } from "../../scripts/prepare-cutover-commit.mjs";
 
-const NEW_PROJECT_URL = "https://gvuvibcsfjhwcjikgxql.supabase.co";
-const NEW_PROJECT_REF = "gvuvibcsfjhwcjikgxql";
+// Post-T-614 re-pin: the cutover LANDED (the live identity is now
+// gvuvibcsfjhwcjikgxql); the plan exercises the NEXT hypothetical target.
+const NEW_PROJECT_URL = "https://nextrelocationtarget.supabase.co";
+const NEW_PROJECT_REF = "nextrelocationtarget";
 const NEW_KEY = "sb_publishable_0000000000000000000000000000test";
 
 function repoReader(rel) {
