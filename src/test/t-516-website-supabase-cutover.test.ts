@@ -118,11 +118,10 @@ describe("T-516 / CONFIG-500 — website Supabase project cutover", () => {
       // a non-documentation file means a code path is still configured
       // against the dead backend.
     }
-    expect(offenders).toEqual(
-      [],
+    expect(offenders,
       `Stale OLD-project publishable key found in: ${offenders.join("; ")}. ` +
         "T-516 cut the website over to vebfehrpzajhstyhinnw; do not " +
-        "reintroduce the abandoned key.",
-    );
+        "reintroduce the abandoned key."
+    ).toEqual([]);
   });
 });

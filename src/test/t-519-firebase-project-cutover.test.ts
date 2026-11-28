@@ -175,11 +175,10 @@ describe("T-519 / CONFIG-501 — website Firebase project cutover", () => {
         offenders.push(path.relative(process.cwd(), file) + " [" + hits.join(", ") + "]");
       }
     }
-    expect(offenders).toEqual(
-      [],
+    expect(offenders,
       `Stale OLD-project Firebase values found in: ${offenders.join("; ")}. ` +
         "T-519 cut the website over to elimtiyaz-production; do not " +
-        "reintroduce the old project's config.",
-    );
+        "reintroduce the old project's config."
+    ).toEqual([]);
   });
 });

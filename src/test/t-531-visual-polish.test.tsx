@@ -94,7 +94,7 @@ describe("T-531 — the splash screen (the branded loading state)", () => {
     expect(canvas).not.toBeNull();
     expect(canvas?.getAttribute("aria-hidden")).toBe("true");
     // The static brand-mark layer: the byte-identical asset, CSS-blended.
-    const img = container.querySelector('img[src="/intro-logo.png"]');
+    const img = container.querySelector<HTMLImageElement>('img[src="/intro-logo.png"]');
     expect(img).not.toBeNull();
     expect(img?.getAttribute("aria-hidden") === null || img?.alt === "").toBe(
       true,
@@ -119,7 +119,7 @@ describe("T-531 — the splash screen (the branded loading state)", () => {
     const { container } = render(<Home />);
     expect(container.querySelector("canvas")).not.toBeNull();
     expect(
-      container.querySelector('img[src="/intro-logo.png"]'),
+      container.querySelector<HTMLImageElement>('img[src="/intro-logo.png"]'),
     ).not.toBeNull();
     expect(container.textContent).toContain("app.loading");
   });

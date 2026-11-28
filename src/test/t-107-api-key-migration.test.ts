@@ -96,12 +96,11 @@ describe("T-107 / MIG-KEYS-201 — publishable-key migration", () => {
         offenders.push(path.relative(process.cwd(), file));
       }
     }
-    expect(offenders).toEqual(
-      [],
+    expect(offenders,
       `Legacy OLD-project anon JWT found in: ${offenders.join(", ")}. ` +
         "T-516 removed it; do not reintroduce — it is not a valid rollback " +
-        "against the current live project.",
-    );
+        "against the current live project."
+    ).toEqual([]);
     // Also assert the rollback comment block is GONE from public-config.ts
     // (the previous T-107 v1 guard asserted it WAS present — the inverse now).
     const publicConfig = readSource("src/lib/public-config.ts");

@@ -147,11 +147,10 @@ describe("T-520 / CONFIG-502 — the owner's Web Push certificate key wires web 
     globalThis.navigator.serviceWorker = {
       register: vi.fn(() => Promise.resolve({ scope: "/" })),
     };
-    // @ts-expect-error — minimal Notification stub for jsdom
-    globalThis.Notification = {
+    vi.stubGlobal("Notification", {
       permission: "default",
-      requestPermission: vi.fn(() => Promise.resolve("granted")),
-    };
+      requestPermission: vi.fn((): Promise<NotificationPermission> => Promise.resolve("granted")),
+    });
 
     const { initFcm } = await import("../lib/fcm");
     const token = await initFcm();
