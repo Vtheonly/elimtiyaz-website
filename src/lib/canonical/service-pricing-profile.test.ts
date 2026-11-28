@@ -659,3 +659,44 @@ describe("pricingCatalogFromRows — the normalized catalog input", () => {
     expect(profiles[0].conditions).toHaveLength(0);
   });
 });
+
+
+describe("T-631 — Desktop/portal reversal parity (BUG-020 follow-up)", () => {
+  const derive = (rows: LedgerEntryRow[]) => servicePricingProfiles({
+    ledgerRows: [ledgerRow({ amount: 340000 }), ...rows],
+    installmentRows: [], kids: [kid({})], catalog: CATALOG,
+    fallbackAcademicYear: "2027-2028",
+  })[0];
+  it.each(["adjustment", "reversal"] as const)("a cancelled remise is excluded on both sides (%s)", (entry_type) => {
+    const p = derive([
+      ledgerRow({ id: "rem-1", entry_number: "REM-1", entry_type: "adjustment", amount: -5000 }),
+      ledgerRow({ id: "cancel-1", entry_number: "CANCEL-1", entry_type, amount: 5000, reverses_id: "rem-1" }),
+    ]);
+    expect(p.appliedDiscounts).toHaveLength(0);
+    expect(p.construction).toMatchObject({ discountsTotal: 0, adjustmentsDebit: 0, billedNet: 340000 });
+  });
+  it("a credit reversal is not a discount and its cancelled debit is not a majoration", () => {
+    const p = derive([
+      ledgerRow({ id: "major-1", entry_number: "MAJOR-1", entry_type: "adjustment", amount: 3000 }),
+      ledgerRow({ id: "undo-1", entry_number: "UNDO-1", entry_type: "adjustment", amount: -3000, reverses_id: "major-1" }),
+    ]);
+    expect(p.appliedDiscounts).toHaveLength(0);
+    expect(p.construction).toMatchObject({ discountsTotal: 0, adjustmentsDebit: 0, billedNet: 340000 });
+  });
+  it("unreversed discounts and genuine majorations retain the canonical 335000 net", () => {
+    const p = derive([
+      ledgerRow({ id: null, entry_number: "REM-2", entry_type: "adjustment", amount: -8000 }),
+      ledgerRow({ id: null, entry_number: "MAJOR-2", entry_type: "adjustment", amount: 3000 }),
+    ]);
+    expect(p.appliedDiscounts).toHaveLength(1);
+    expect(p.construction).toMatchObject({ discountsTotal: 8000, adjustmentsDebit: 3000, billedNet: 335000 });
+  });
+  it("legacy rows with null PK use their entry number as their identity", () => {
+    const p = derive([
+      ledgerRow({ id: null, entry_number: "legacy-remise", entry_type: "adjustment", amount: -5000 }),
+      ledgerRow({ id: null, entry_number: "legacy-undo", entry_type: "reversal", amount: 5000, reverses_id: "legacy-remise" }),
+    ]);
+    expect(p.appliedDiscounts).toHaveLength(0);
+    expect(p.construction.billedNet).toBe(340000);
+  });
+});

@@ -531,6 +531,16 @@ export function servicePricingProfiles(
 
   const chargeRows = ledgerRows.filter((r) => r.entry_type === "charge");
   const adjustmentRows = ledgerRows.filter((r) => r.entry_type === "adjustment");
+  // T-631 / BUG-020: port the desktop's symmetric reversal exclusions.
+  // Inspect the FULL ledger: the cancelling row can have entry_type reversal.
+  const reversedIds = new Set(
+    ledgerRows.filter((row) => row.reverses_id).map((row) => row.reverses_id!),
+  );
+  const activeAdjustment = (row: LedgerEntryRow): boolean =>
+    !row.reverses_id &&
+    !(row.id != null && reversedIds.has(row.id)) &&
+    !(row.entry_number != null && reversedIds.has(row.entry_number));
+
 
   const nameOf = (studentId: string | null): string => {
     if (studentId == null) return "Famille";
@@ -750,6 +760,7 @@ export function servicePricingProfiles(
     );
     const appliedDiscounts: AppliedDiscountNode[] = categoryAdjustments
       .filter((r) => Number(r.amount) < 0)
+      .filter(activeAdjustment)
       .map((r) => {
         const decoded = decodeMetadata(r);
         return {
@@ -765,6 +776,7 @@ export function servicePricingProfiles(
       });
     const adjustmentsDebit = categoryAdjustments
       .filter((r) => Number(r.amount) > 0)
+      .filter(activeAdjustment)
       .reduce((s, r) => s + Number(r.amount), 0);
 
     /* THE TRANCHE FRAMEWORK — physical installment rows for this service. */
