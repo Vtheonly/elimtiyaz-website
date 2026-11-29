@@ -50,14 +50,14 @@ export default function Home() {
         />
         <div className="animate-fade-up relative flex w-full flex-col items-center">
           <div
-            className="relative h-[240px] w-64 overflow-hidden rounded-2xl ring-1 ring-border/60 sm:w-80"
+            className="brand-particle-field relative h-[240px] w-64 overflow-hidden rounded-2xl ring-1 ring-border/60 sm:w-80"
             aria-hidden
           >
             {/* the static brand-mark layer (instant + reduced-motion fallback) */}
             <img
               src="/intro-logo.png"
               alt=""
-              className="absolute inset-0 h-full w-full object-contain opacity-90 invert mix-blend-screen"
+              className="brand-particle-fallback absolute inset-0 h-full w-full object-contain"
             />
             {/* the living particle field (paints over the static layer) */}
             <ParticleCanvas mode="logo" density={2} fillRatio={0.85} />

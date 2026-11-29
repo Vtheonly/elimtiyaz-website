@@ -82,7 +82,7 @@ export function LoginScreen() {
           </p>
         </div>
         <div
-          className="order-1 relative h-[240px] w-64 overflow-hidden rounded-2xl bg-card/30 ring-1 ring-border/60 sm:w-80 lg:order-2 lg:h-[44vh] lg:w-full lg:max-w-[560px] lg:rounded-none lg:bg-transparent lg:ring-0 2xl:max-w-[640px]"
+          className="order-1 brand-particle-field relative h-[240px] w-64 overflow-hidden rounded-2xl bg-card/30 ring-1 ring-border/60 sm:w-80 lg:order-2 lg:h-[44vh] lg:w-full lg:max-w-[560px] lg:rounded-none lg:bg-transparent lg:ring-0 2xl:max-w-[640px]"
           aria-hidden
         >
           {/* the static brand-mark layer (instant paint + the
@@ -91,7 +91,7 @@ export function LoginScreen() {
           <img
             src="/intro-logo.png"
             alt=""
-            className="absolute inset-0 h-full w-full object-contain opacity-90 invert mix-blend-screen"
+            className="brand-particle-fallback absolute inset-0 h-full w-full object-contain"
           />
           {/* density 2 ≈ 1,600 particles from the brand asset — the desktop
               login's density-1 parity is intentionally relaxed for the

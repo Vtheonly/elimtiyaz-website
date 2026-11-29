@@ -21,7 +21,7 @@
  *      brand mark replaces it) and the layout skeleton is unchanged.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, act, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -41,6 +41,8 @@ vi.mock("@/lib/i18n/use-t", () => ({
   useT: () => ({ t: (k: string) => k, locale: "fr", dir: "ltr", isRtl: false }),
 }));
 
+import { ParticleEngine } from "@/lib/particle-engine";
+import { ParticleCanvas } from "@/components/particle-canvas";
 import { LoginScreen } from "@/features/auth/login-screen";
 
 const SRC = join(process.cwd(), "src");
@@ -66,6 +68,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   cleanup();
 });
 
@@ -117,4 +120,21 @@ describe("T-530 — the login screen's particle brand field", () => {
     expect(src).toContain("brand-gradient");
     expect(src).toContain("min-h-[100dvh]");
   });
+});
+
+it("T-531: particle trails blend with a light surface instead of painting a charcoal box", async () => {
+  const operations: string[] = [];
+  const ctx = { globalCompositeOperation: "source-over", fillStyle: "", setTransform: vi.fn(), beginPath: vi.fn(), arc: vi.fn(), fill: vi.fn(),
+    fillRect() { operations.push(this.globalCompositeOperation); },
+  };
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+  vi.spyOn(ParticleEngine.prototype, "initialize").mockResolvedValue(undefined);
+  vi.spyOn(ParticleEngine.prototype, "step").mockReturnValue({ particles: [] } as unknown as ReturnType<ParticleEngine["step"]>);
+  let frame: FrameRequestCallback | undefined;
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => { frame = callback; return 1; });
+  render(<ParticleCanvas />);
+  await waitFor(() => { expect(frame).toBeDefined(); });
+  act(() => { frame!(0); });
+  expect(operations[0]).toBe("destination-out");
+  expect(ctx.globalCompositeOperation).toBe("source-over");
 });

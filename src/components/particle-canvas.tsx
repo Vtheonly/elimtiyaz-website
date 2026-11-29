@@ -150,8 +150,11 @@ export function ParticleCanvas({
         if (disposed) return;
         const frame = engine?.step();
         if (frame && engine) {
-          ctx.fillStyle = "rgba(36, 37, 38, 0.22)";
+          // Fade old pixels to transparency, so the active theme shows through.
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
           ctx.fillRect(0, 0, width, height);
+          ctx.globalCompositeOperation = "source-over";
           for (const p of frame.particles) {
             const [r, g, b] = p.color;
             ctx.beginPath();
@@ -201,7 +204,7 @@ export function ParticleCanvas({
             active: false,
           },
           initialMode: mode,
-          background: "rgba(36, 37, 38, 0.22)",
+          background: "transparent",
         });
       } catch (err) {
         if (!canFallBack || disposed) {
@@ -235,7 +238,7 @@ export function ParticleCanvas({
               active: false,
             },
             initialMode: mode,
-            background: "rgba(36, 37, 38, 0.22)",
+            background: "transparent",
           });
         } catch (fallbackErr) {
           // Fallback needs canvas 2D too (jsdom) — degrade to empty canvas.
@@ -322,6 +325,7 @@ export function ParticleCanvas({
     <div ref={containerRef} className="relative h-full w-full">
       <canvas
         ref={canvasRef}
+        data-particles-ready={ready}
         className={cn("block h-full w-full", ready && "transition-opacity duration-700", className)}
         aria-hidden
       />

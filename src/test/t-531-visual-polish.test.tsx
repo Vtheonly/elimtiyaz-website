@@ -205,7 +205,8 @@ describe("T-531 — the login's widescreen split + polish (source contract)", ()
     expect(src).toContain("btn-glow");
     expect(src).toContain("brand-text-gradient");
     expect(src).toContain('src="/intro-logo.png"');
-    expect(src).toContain("invert mix-blend-screen");
+    expect(src).toContain("brand-particle-fallback");
+    expect(read("app/globals.css")).toContain(".dark .brand-particle-fallback");
     expect(src).toContain('t("app.version")');
   });
 
