@@ -184,9 +184,8 @@ describe("T-531 — the login's widescreen split + polish (source contract)", ()
     expect(src).toMatch(/lg:grid-cols-\[/);
     expect(src).toContain("lg:grid");
     expect(src).toContain("lg:h-full lg:justify-between");
-    // The panel surface + the divider (the desktop's bordered bg-surface
-    // side-panel, translated to the portal's card tokens).
-    expect(src).toContain("lg:border-r");
+    // Owner Session63: tonal grouping retains the split without an outline.
+    expect(src).not.toContain("lg:border-r");
     expect(src).toContain("lg:bg-card/40");
     // The field grows with the viewport HEIGHT (the desktop's h-[50vh]
     // rhythm) and the wordmark scales up on big displays.
@@ -198,10 +197,10 @@ describe("T-531 — the login's widescreen split + polish (source contract)", ()
     expect(src).toMatch(/lg:order-2 lg:h-\[44vh\]/);
   });
 
-  it("carries the polish layer: ambient grid, entrance, card glow, button glow, static mark, version footer", () => {
+  it("carries the polish layer with borderless auth framing and the static mark", () => {
     expect(src).toContain("brand-grid-overlay");
     expect(src).toContain("animate-fade-up");
-    expect(src).toContain("card-glow");
+    expect(src).toContain("border-0 bg-card/95 shadow-none");
     expect(src).toContain("btn-glow");
     expect(src).toContain("brand-text-gradient");
     expect(src).toContain('src="/intro-logo.png"');

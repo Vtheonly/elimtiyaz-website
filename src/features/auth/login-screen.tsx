@@ -52,7 +52,7 @@ export function LoginScreen() {
   return (
     /* T-531 (UI-345) — the widescreen split: the DESKTOP's own login pattern
      * faithfully mirrored at lg+ — a FULL-BLEED, FULL-HEIGHT brand side-panel
-     * (its `lg:grid-cols-[1fr_400px]` split with the bordered bg-surface
+     * (its `lg:grid-cols-[1fr_400px]` split with the tonal bg-surface
      * panel, the h-[50vh] canvas, and the justify-between header/field/
      * footer rhythm) beside the form column. The brand panel OWNS 42% of
      * the display edge-to-edge and the field grows with the viewport height
@@ -67,12 +67,12 @@ export function LoginScreen() {
       />
       {/* Brand hero — the desktop's particle animation forming the actual
           brand pictogram (interactive: particles repel the pointer). The
-          panel framing (rounded + ring) mirrors the login card's own design
+          tonal grouping mirrors the login surface's own design
           language, and the 240px height honors the engine wrapper's minimum
           canvas dimension (verbatim-port behavior). At lg+ the hero BECOMES
           the desktop's side-panel: full-height, header (wordmark) → field
           → version footer, spread with justify-between. */}
-      <section className="animate-fade-up mb-8 flex flex-col items-center gap-4 text-center lg:mb-0 lg:h-full lg:justify-between lg:border-r lg:border-border/50 lg:bg-card/40 lg:p-10 lg:pb-6 xl:p-16 xl:pb-8 2xl:p-20 2xl:pb-10">
+      <section className="animate-fade-up mb-8 flex flex-col items-center gap-4 text-center lg:mb-0 lg:h-full lg:justify-between lg:bg-card/40 lg:p-10 lg:pb-6 xl:p-16 xl:pb-8 2xl:p-20 2xl:pb-10">
         <div className="order-2 lg:order-1">
           <h1 className="brand-text-gradient font-mono text-2xl font-bold tracking-tight sm:text-3xl xl:text-4xl 2xl:text-5xl">
             {t("app.name")}
@@ -82,7 +82,7 @@ export function LoginScreen() {
           </p>
         </div>
         <div
-          className="order-1 brand-particle-field relative h-[240px] w-64 overflow-hidden rounded-2xl bg-card/30 ring-1 ring-border/60 sm:w-80 lg:order-2 lg:h-[44vh] lg:w-full lg:max-w-[560px] lg:rounded-none lg:bg-transparent lg:ring-0 2xl:max-w-[640px]"
+          className="order-1 brand-particle-field relative h-[240px] w-64 overflow-hidden rounded-2xl bg-card/30 sm:w-80 lg:order-2 lg:h-[44vh] lg:w-full lg:max-w-[560px] lg:rounded-none lg:bg-transparent lg:ring-0 2xl:max-w-[640px]"
           aria-hidden
         >
           {/* the static brand-mark layer (instant paint + the
@@ -109,7 +109,7 @@ export function LoginScreen() {
           form side is likewise a plain centered column). */}
       <section className="animate-fade-up relative flex w-full flex-col items-center justify-center px-5 [animation-delay:120ms] lg:px-16">
         <div className="flex w-full max-w-md flex-col items-center">
-          <Card className="card-glow w-full max-w-md border-border/60 bg-card/95 backdrop-blur">
+          <Card className="w-full max-w-md border-0 bg-card/95 shadow-none backdrop-blur">
             <CardContent className="p-6 sm:p-8">
               <div className="mb-5 text-center">
                 <h2 className="text-lg font-semibold text-foreground">

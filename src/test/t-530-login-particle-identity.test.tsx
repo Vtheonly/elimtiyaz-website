@@ -138,3 +138,13 @@ it("T-531: particle trails blend with a light surface instead of painting a char
   expect(operations[0]).toBe("destination-out");
   expect(ctx.globalCompositeOperation).toBe("source-over");
 });
+
+it("T-531: missing image keeps static identity without resurrecting a letter monogram", async () => {
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ setTransform: vi.fn() } as unknown as CanvasRenderingContext2D);
+  const initialize = vi.spyOn(ParticleEngine.prototype, "initialize").mockRejectedValue(new Error("Failed to load image"));
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  const { container } = render(<ParticleCanvas />);
+  await act(async () => {});
+  expect(initialize).toHaveBeenCalledTimes(1);
+  expect(container.querySelector("canvas")?.getAttribute("data-particles-ready")).toBe("false");
+});
