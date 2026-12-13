@@ -16,6 +16,7 @@ import {
   portalFinancialSummary,
   futureRecordedClearedFromRows,
   ledgerAdjustmentEntries,
+  displayBalanceDue,
   displayCredit,
   parentDebtAgingFromRows,
 } from "@/lib/canonical/portal-derive";
@@ -330,7 +331,7 @@ export function FinancialView() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <KpiCard
             label={t("finance.balance.outstanding")}
-            value={formatCurrency(balance.outstanding)}
+            value={formatCurrency(displayBalanceDue(balance.outstanding))}
             tone={balance.outstanding > 0 ? "danger" : "success"}
             icon={<Wallet className="h-5 w-5" />}
             hint={

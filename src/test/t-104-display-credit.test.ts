@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { displayCredit } from "../lib/canonical/portal-derive";
+import { displayBalanceDue, displayCredit } from "../lib/canonical/portal-derive";
 
 /**
  * T-104 / ADR-010 — display-level parent-credit derivation (DATA-009),
@@ -39,5 +39,14 @@ describe("displayCredit — ADR-010 display derivation (T-104)", () => {
     );
     expect(src).toContain("displayCredit(balance.outstanding, balance.unallocatedCredit)");
     expect(src).not.toContain("Math.abs(balance.unallocatedCredit)");
+  });
+});
+
+describe("amount payable and credit", () => {
+  it("shows zero due alongside a credit without changing the booked credit", () => {
+    expect(displayBalanceDue(-100_000)).toBe(0);
+    expect(displayCredit(-100_000, -50_000)).toBe(50_000);
+    expect(displayBalanceDue(0)).toBe(0);
+    expect(displayBalanceDue(31_500.25)).toBe(31_500.25);
   });
 });

@@ -521,3 +521,8 @@ export function displayCredit(outstanding: number, unallocatedCredit: number): n
   if (outstanding >= 0) return 0;
   return unallocatedCredit < 0 ? -unallocatedCredit : -outstanding;
 }
+
+/** Only the positive part is payable. Preserve the signed ledger for displayCredit and reconciliation. */
+export function displayBalanceDue(outstanding: number): number {
+  return Math.max(0, outstanding);
+}

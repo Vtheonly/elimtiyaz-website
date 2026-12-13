@@ -21,7 +21,7 @@ import {
   useFinancialRealtime,
 } from "@/lib/hooks/use-realtime";
 import { KpiCard } from "@/features/shared/kpi-card";
-import { displayCredit } from "@/lib/canonical/portal-derive";
+import { displayBalanceDue, displayCredit } from "@/lib/canonical/portal-derive";
 import { StatusPill } from "@/features/shared/status-pill";
 import {
   SectionHeader,
@@ -162,7 +162,7 @@ export function DashboardView() {
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <KpiCard
               label={t("kpi.balanceDue")}
-              value={formatCurrency(summary?.outstanding ?? 0)}
+              value={formatCurrency(displayBalanceDue(summary?.outstanding ?? 0))}
               tone={(summary?.outstanding ?? 0) > 0 ? "danger" : "success"}
               icon={<Wallet className="h-6 w-6" />}
               hint={
