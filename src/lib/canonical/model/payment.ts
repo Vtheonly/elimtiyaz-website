@@ -177,6 +177,7 @@ export interface PaymentAllocation {
 }
 
 export interface Installment {
+  readonly academicYearId?: string | null;
   readonly id: string;
   readonly parentId: string;
   readonly studentId: string | null;

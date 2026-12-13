@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n/use-t";
 import { useAppStore } from "@/lib/store/app-store";
 import {
   useInstallments,
+  useDebtYears,
   usePayments,
   useLedgerEntries,
   usePaymentAllocations,
@@ -112,6 +113,7 @@ export function FinancialView() {
   const parentId = parent?.id ?? null;
 
   useFinancialRealtime(parentId);
+  const debtYears = useDebtYears(parent?.tenant_id);
 
   const installments = useInstallments(parentId, {
     studentId: activeKid?.id ?? null,
@@ -205,13 +207,14 @@ export function FinancialView() {
   // inputs, identical engine). Shown only when there is an outstanding
   // balance to explain (resolved parents see the settled KPI instead).
   const debtAging = useMemo(() => {
-    if (!ledgerEntries.data || !familyInstallments.data || !parentId) {
+    if (!ledgerEntries.data || !familyInstallments.data || !parentId || !debtYears.data) {
       return null;
     }
     return parentDebtAgingFromRows(familyInstallments.data, ledgerEntries.data, {
       parentId,
+      academicYears: debtYears.data,
     });
-  }, [ledgerEntries.data, familyInstallments.data, parentId]);
+  }, [ledgerEntries.data, familyInstallments.data, parentId, debtYears.data]);
 
   const isRestricted = Boolean(parent?.is_financially_restricted);
 

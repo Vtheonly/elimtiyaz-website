@@ -1071,3 +1071,20 @@ export function usePublishedTimetable(
     enabled: Boolean(classId),
   });
 }
+
+/** Archived years still own outstanding obligations. */
+export function useDebtYears(tenantId?: string) {
+  return useQuery({
+    queryKey: ["debt-years", tenantId],
+    enabled: Boolean(tenantId),
+    queryFn: async () => {
+      if (!supabase || !tenantId) return [];
+      const { data, error } = await supabase.from("academic_years")
+        .select("id,label,start_date,end_date").eq("tenant_id", tenantId);
+      if (error) throw error;
+      return (data ?? []).map(y => ({
+        id: y.id, code: y.label, startDate: y.start_date, endDate: y.end_date,
+      }));
+    },
+  });
+}

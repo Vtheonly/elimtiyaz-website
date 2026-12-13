@@ -212,6 +212,7 @@ export function parentDebtAgingFromRows(
 ): DebtAgingAnalysis {
   const entries = ledgerRows.map(ledgerEntryFromRow);
   const installments = installmentRows.map((row) => ({
+    academicYearId: row.academic_year_id,
     id: row.id,
     parentId: row.parent_id,
     studentId: row.student_id ?? null,

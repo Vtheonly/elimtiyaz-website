@@ -261,3 +261,21 @@ describe("T-405 port — academic-year attribution", () => {
     expect(resolveAcademicYearForDate("2026-02-10", [])).toBe("2025-2026");
   });
 });
+
+it("includes the final UTC day and prefers the latest opening window in either order", () => {
+  const old = { code: "2024-2025", startDate: "2024-09-01", endDate: "2025-08-31" };
+  const next = { code: "2025-2026", startDate: "2025-08-15", endDate: "2026-08-31" };
+  expect(resolveAcademicYearForDate("2025-08-31T23:59:59Z", [old])).toBe(old.code);
+  for (const windows of [[old, next], [next, old]]) {
+    expect(resolveAcademicYearForDate("2025-08-20", windows)).toBe(next.code);
+  }
+});
+
+it("preserves the saved origin after rescheduling until the obligation is settled", () => {
+  const row = wireInstallment(P_A, "2026-01-10", { academic_year_id: "old" });
+  const options = { parentId: P_A, now: NOW, academicYears: [
+    { id: "old", code: "2024-2025", startDate: "2024-09-01", endDate: "2025-08-31" },
+  ] };
+  expect(parentDebtAgingFromRows([row], [], options).originAcademicYear).toBe("2024-2025");
+  expect(parentDebtAgingFromRows([{ ...row, amount_paid: row.amount_due }], [], options).originAcademicYear).toBeNull();
+});

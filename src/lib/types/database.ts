@@ -340,6 +340,7 @@ export type PaymentAllocationRow = {
 };
 
 export type InstallmentRow = {
+  academic_year_id?: string | null;
   id: string;
   tenant_id: string;
   parent_id: string;

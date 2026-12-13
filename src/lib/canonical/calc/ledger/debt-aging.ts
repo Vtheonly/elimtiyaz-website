@@ -97,6 +97,7 @@ export type DebtAgingReasonCode =
 
 /** A tenant `academic_years` row, reduced to the attribution window. */
 export interface AcademicYearWindow {
+  readonly id?: string;
   /** The year code/label, e.g. "2025-2026". */
   readonly code: string;
   readonly startDate: string;
@@ -178,20 +179,31 @@ export function resolveAcademicYearForDate(
   years: readonly AcademicYearWindow[] = [],
 ): string {
   const t = new Date(isoDate).getTime();
-  if (Number.isFinite(t)) {
-    for (const y of years) {
-      const start = new Date(y.startDate).getTime();
-      const end = new Date(y.endDate).getTime();
-      if (Number.isFinite(start) && Number.isFinite(end) && t >= start && t <= end) {
-        return y.code;
-      }
-    }
-  }
   const d = Number.isFinite(t) ? new Date(t) : new Date(isoDate);
   const year = d.getUTCFullYear();
   const month = d.getUTCMonth() + 1; // 1..12
   // July(7)..December(12) → the school year STARTS this calendar year.
-  return month >= 7 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
+  const derivedCode = month >= 7 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
+
+  // SQL compares dates inclusively and resolves overlaps by latest start.
+  let match: AcademicYearWindow | undefined;
+  if (Number.isFinite(t)) {
+    const day = Date.UTC(year, month - 1, d.getUTCDate());
+    for (const y of years) {
+      const start = new Date(y.startDate).getTime();
+      const end = new Date(y.endDate).getTime();
+      if (!Number.isFinite(start) || !Number.isFinite(end) || day < start || day > end) continue;
+
+      // A configured date range must not let a row labelled 2026-2027 claim
+      // a calendar date from 2024. Keep custom/nonstandard codes compatible.
+      const codeYears = /^(\d{4})-(\d{4})$/.exec(y.code);
+      const codeMatchesDate =
+        !codeYears || (year >= Number(codeYears[1]) && year <= Number(codeYears[2]));
+      if (codeMatchesDate && (!match || y.startDate > match.startDate)) match = y;
+    }
+  }
+
+  return match?.code ?? derivedCode;
 }
 
 /** Numeric sort key of a "YYYY-YYYY" code (the start year). */
@@ -323,7 +335,8 @@ export function computeDebtAgingAnalysis(input: DebtAgingAnalysisInput): DebtAgi
       label: ins.label,
       remaining,
       dueDate: ins.dueDate,
-      academicYear: resolveAcademicYearForDate(ins.dueDate, years),
+      academicYear: (ins.academicYearId && years.find(y => y.id === ins.academicYearId)?.code)
+        || resolveAcademicYearForDate(ins.dueDate, years),
       daysOverdue: daysBetweenFloor(ins.dueDate, now),
     });
   }
