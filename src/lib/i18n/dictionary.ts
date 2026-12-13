@@ -115,7 +115,7 @@ const fr: Dict = {
     "Les annonces de l'administration destinées aux parents apparaîtront ici.",
 
   // KPI labels
-  "kpi.balanceDue": "Solde dû",
+  "kpi.balanceDue": "Reste à payer",
   "kpi.nextInstallment": "Prochaine échéance",
   "kpi.attendanceRate": "Taux de présence",
   "kpi.averageGrade": "Moyenne générale",
@@ -229,7 +229,7 @@ const fr: Dict = {
 
   // Financial
   "finance.title": "Paiements & Factures",
-  "finance.balance.outstanding": "Solde à payer",
+  "finance.balance.outstanding": "Reste à payer",
   "finance.balance.outstandingHint": "Montant total restant à régler",
   "finance.balance.overdue": "En retard",
   "finance.balance.overdueHint":
@@ -237,9 +237,9 @@ const fr: Dict = {
   "finance.balance.noOverdue": "Aucun retard",
 
   // T-405 — debt aging / payment-behavior status (financial-rules §15)
-  "finance.debtAging.title": "Suivi de votre dossier",
+  "finance.debtAging.title": "Suivi du reste à payer",
   "finance.debtAging.originYear": "Année d'origine",
-  "finance.debtAging.debtAge": "Ancienneté de la dette",
+  "finance.debtAging.debtAge": "Ancienneté du reste à payer",
   "finance.debtAging.lastPayment": "Dernier paiement",
   "finance.debtAging.inactivity": "Inactivité",
   "finance.debtAging.subsequentPayments": "Paiements années suivantes",
@@ -281,7 +281,7 @@ const fr: Dict = {
   "finance.payment.proofTitle": "Justificatif de paiement",
   "finance.payment.checkNumber": "N° chèque",
   "finance.payment.checkBank": "Banque",
-  "finance.payment.clearance": "Encaissement",
+  "finance.payment.clearance": "Date d’encaissement du chèque",
   "finance.payment.transferRef": "Référence",
   "finance.payment.transferBank": "Banque émettrice",
   "finance.payment.openProof": "Ouvrir le justificatif",
@@ -335,11 +335,11 @@ const fr: Dict = {
   "finance.billing.recon.cleared": "− Encaissé confirmé",
   "finance.billing.recon.pending": "− En attente (chèque / virement)",
   "finance.billing.recon.future":
-    "⊕ Encaissements enregistrés à échéance future (non encaissés à ce jour — ancre de période d'import)",
+    "Paiements datés à venir, exclus du total payé à ce jour",
   "finance.billing.recon.remaining": "= Reste net",
   "finance.billing.recon.bridge":
     "± Pont — autres écritures (remboursements, contrepassations)",
-  "finance.billing.recon.server": "Solde du compte (source : serveur)",
+  "finance.billing.recon.server": "Solde du compte",
   "finance.billing.elements": "éléments",
   "finance.svc.detail": "Détail exhaustif — tout ce que couvre ce prix",
   "finance.svc.detail.hide": "Masquer le détail",
@@ -371,8 +371,8 @@ const fr: Dict = {
   "finance.svc.item.zone": "Zone : {zone}",
   "finance.svc.discounts": "Remises appliquées",
   "finance.svc.discounts.none": "Aucune remise appliquée sur ce service.",
-  "finance.svc.plan": "Échéancier de paiement (cadre des tranches)",
-  "finance.svc.plan.none": "Aucun échéancier physique — devis global.",
+  "finance.svc.plan": "Échéancier",
+  "finance.svc.plan.none": "Devis global sans échéancier.",
   "finance.svc.plan.due": "Échéance",
   "finance.svc.construction": "Construction du prix",
   "finance.svc.construction.catalog": "Tarif catalogue (référence)",
@@ -735,9 +735,9 @@ const fr: Dict = {
   "finance.adjust.meaning.undocumented.debit":
     "Entrée héritée sans motif (import système antérieur à la contrainte 0069) : rétablissement de dette au motif inconnu — à auditer.",
   "finance.adjust.meaning.documented.credit":
-    "Contenu réel : remise ou déduction appliquée par un opérateur, motif documenté — réduit le solde dû.",
+    "Contenu réel : remise ou déduction appliquée par un opérateur, motif documenté — réduit le reste à payer.",
   "finance.adjust.meaning.documented.debit":
-    "Contenu réel : majoration ou annulation de remise appliquée par un opérateur, motif documenté — augmente le solde dû.",
+    "Contenu réel : majoration ou annulation de remise appliquée par un opérateur, motif documenté — augmente le reste à payer.",
   "finance.adjust.fallback.credit":
     "Déduction / remise enregistrée automatiquement par le système (motif non documenté)",
   "finance.adjust.fallback.debit":
@@ -1005,10 +1005,10 @@ const ar: Dict = {
     "أقساط متجاوزة الاستحقاق — يرجى الاتصال بالإدارة",
   "finance.balance.noOverdue": "لا يوجد تأخير",
 
-  // T-405 — متابعة أقدمية الدين وسلوك الدفع (القواعد المالية §15)
-  "finance.debtAging.title": "متابعة ملفكم",
+  // T-405 — متابعة مدة بقاء المبلغ المستحق وسلوك الدفع (القواعد المالية §15)
+  "finance.debtAging.title": "متابعة المبلغ المتبقي",
   "finance.debtAging.originYear": "السنة الأصلية",
-  "finance.debtAging.debtAge": "أقدمية الدين",
+  "finance.debtAging.debtAge": "مدة بقاء المبلغ المستحق",
   "finance.debtAging.lastPayment": "آخر دفعة",
   "finance.debtAging.inactivity": "فترة الخمول",
   "finance.debtAging.subsequentPayments": "مدفوعات السنوات اللاحقة",
@@ -1050,7 +1050,7 @@ const ar: Dict = {
   "finance.payment.proofTitle": "إثبات الدفع",
   "finance.payment.checkNumber": "رقم الشيك",
   "finance.payment.checkBank": "البنك",
-  "finance.payment.clearance": "تاريخ الصرف",
+  "finance.payment.clearance": "تاريخ صرف الشيك",
   "finance.payment.transferRef": "المرجع",
   "finance.payment.transferBank": "البنك المرسل",
   "finance.payment.openProof": "فتح إثبات الدفع",
@@ -1095,11 +1095,11 @@ const ar: Dict = {
   "finance.billing.recon.cleared": "− المدفوع المؤكد",
   "finance.billing.recon.pending": "− في الانتظار (شيك / تحويل)",
   "finance.billing.recon.future":
-    "⊕ مدفوعات مسجلة بتاريخ استحقاق مستقبلي (غير محصلة حتى اليوم — مرتكز فترة الاستيراد)",
+    "دفعات بتاريخ لاحق لا تدخل في إجمالي المدفوع حتى اليوم",
   "finance.billing.recon.remaining": "= المتبقي الصافي",
   "finance.billing.recon.bridge":
     "± جسر — كتابات أخرى (استردادات، مقابل كتابات)",
-  "finance.billing.recon.server": "رصيد الحساب (المصدر: الخادم)",
+  "finance.billing.recon.server": "رصيد الحساب",
   "finance.billing.elements": "عناصر",
   "finance.svc.detail": "التفصيل الكامل — كل ما يغطيه هذا السعر",
   "finance.svc.detail.hide": "إخفاء التفصيل",
@@ -1131,7 +1131,7 @@ const ar: Dict = {
   "finance.svc.item.zone": "المنطقة: {zone}",
   "finance.svc.discounts": "الخصومات المطبقة",
   "finance.svc.discounts.none": "لا خصم مطبق على هذه الخدمة.",
-  "finance.svc.plan": "جدول الدفع (إطار الأقساط)",
+  "finance.svc.plan": "جدول الأقساط",
   "finance.svc.plan.none": "لا جدول أقساط — عرض سعر شامل.",
   "finance.svc.plan.due": "الاستحقاق",
   "finance.svc.construction": "تركيب السعر",
@@ -1787,9 +1787,9 @@ const en: Dict = {
   "finance.balance.noOverdue": "Nothing overdue",
 
   // T-405 — debt aging / payment-behavior status (financial-rules §15)
-  "finance.debtAging.title": "Your account follow-up",
+  "finance.debtAging.title": "Balance due history",
   "finance.debtAging.originYear": "Origin year",
-  "finance.debtAging.debtAge": "Debt age",
+  "finance.debtAging.debtAge": "Age of balance due",
   "finance.debtAging.lastPayment": "Last payment",
   "finance.debtAging.inactivity": "Inactivity",
   "finance.debtAging.subsequentPayments": "Later-year payments",
@@ -1831,7 +1831,7 @@ const en: Dict = {
   "finance.payment.proofTitle": "Proof of payment",
   "finance.payment.checkNumber": "Check no.",
   "finance.payment.checkBank": "Bank",
-  "finance.payment.clearance": "Clearance date",
+  "finance.payment.clearance": "Cheque clearance date",
   "finance.payment.transferRef": "Reference",
   "finance.payment.transferBank": "Issuing bank",
   "finance.payment.openProof": "Open proof of payment",
@@ -1957,11 +1957,11 @@ const en: Dict = {
   "finance.billing.recon.cleared": "− Cleared payments",
   "finance.billing.recon.pending": "− Pending (cheque / transfer)",
   "finance.billing.recon.future":
-    "⊕ Payments recorded at a future due period (not collected to date — import period anchor)",
+    "Future-dated payments excluded from the total paid to date",
   "finance.billing.recon.remaining": "= Net remaining",
   "finance.billing.recon.bridge":
     "± Bridge — other entries (refunds, counter-passes)",
-  "finance.billing.recon.server": "Account balance (source: server)",
+  "finance.billing.recon.server": "Account balance",
   "finance.billing.elements": "items",
   "finance.svc.detail": "Full detail — everything this price covers",
   "finance.svc.detail.hide": "Hide detail",
@@ -1993,8 +1993,8 @@ const en: Dict = {
   "finance.svc.item.zone": "Zone: {zone}",
   "finance.svc.discounts": "Applied discounts",
   "finance.svc.discounts.none": "No discount applied to this service.",
-  "finance.svc.plan": "Payment schedule (installment framework)",
-  "finance.svc.plan.none": "No physical schedule — lump-sum quote.",
+  "finance.svc.plan": "Installment schedule",
+  "finance.svc.plan.none": "Lump-sum quote without an installment schedule.",
   "finance.svc.plan.due": "Due",
   "finance.svc.construction": "Price construction",
   "finance.svc.construction.catalog": "Catalog price (reference)",

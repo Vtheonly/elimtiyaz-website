@@ -61,3 +61,14 @@ describe("DEFAULT_LOCALE", () => {
     expect(DEFAULT_LOCALE).toBe("fr");
   });
 });
+
+describe("family finance vocabulary", () => {
+  for (const locale of LOCALES) {
+    it(`keeps the dashboard and statement aligned in ${locale}`, () => {
+      const balance = translate(locale, "finance.balance.outstanding");
+      expect(translate(locale, "kpi.balanceDue")).toBe(balance);
+      expect(translate(locale, "finance.balance.overdue")).not.toBe(balance);
+      expect(translate(locale, "finance.svc.plan")).toBe(translate(locale, "finance.billing.tranches"));
+    });
+  }
+});
