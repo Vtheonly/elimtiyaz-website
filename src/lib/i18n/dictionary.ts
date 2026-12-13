@@ -731,9 +731,9 @@ const fr: Dict = {
   "finance.adjust.meaning.reversal_pair":
     "Écriture annulée par une écriture inverse du même montant (probable ré-import ou correction d'erreur). Effet net sur le solde : nul.",
   "finance.adjust.meaning.undocumented.credit":
-    "Entrée héritée sans motif (import système antérieur à la contrainte 0069) : déduction au motif inconnu — à auditer.",
+    "Ancienne déduction sans motif. Dossier à auditer.",
   "finance.adjust.meaning.undocumented.debit":
-    "Entrée héritée sans motif (import système antérieur à la contrainte 0069) : rétablissement de dette au motif inconnu — à auditer.",
+    "Montant rétabli sans motif. Dossier à auditer.",
   "finance.adjust.meaning.documented.credit":
     "Contenu réel : remise ou déduction appliquée par un opérateur, motif documenté — réduit le reste à payer.",
   "finance.adjust.meaning.documented.debit":
@@ -1483,9 +1483,9 @@ const ar: Dict = {
   "finance.adjust.meaning.reversal_pair":
     "قيد أُلغي بقيد عكسي بنفس المبلغ (إعادة استيراد محتملة أو تصحيح خطأ). الأثر الصافي على الرصيد: معدوم.",
   "finance.adjust.meaning.undocumented.credit":
-    "قيد قديم بدون سبب (استيراد نظامي سابق للقيد 0069): خصم بسبب غير معروف — يجب تدقيقه.",
+    "خصم قديم دون سبب مسجّل. راجع الملف.",
   "finance.adjust.meaning.undocumented.debit":
-    "قيد قديم بدون سبب (استيراد نظامي سابق للقيد 0069): استعادة دين بسبب غير معروف — يجب تدقيقه.",
+    "مبلغ مستحق أعيد دون سبب مسجّل. راجع الملف.",
   "finance.adjust.meaning.documented.credit":
     "محتوى حقيقي: خصم أو تنزيل طبّقه موظف، بسبب موثّق — يخفّض الرصيد المستحق.",
   "finance.adjust.meaning.documented.debit":
@@ -2246,9 +2246,9 @@ const en: Dict = {
   "finance.adjust.meaning.reversal_pair":
     "Entry cancelled by an opposite entry of the same amount (probable re-import or error correction). Net effect on the balance: none.",
   "finance.adjust.meaning.undocumented.credit":
-    "Legacy entry without a reason (system import predating constraint 0069): deduction of unknown cause — to be audited.",
+    "Earlier deduction without a recorded reason. Check the account.",
   "finance.adjust.meaning.undocumented.debit":
-    "Legacy entry without a reason (system import predating constraint 0069): debt restoration of unknown cause — to be audited.",
+    "Earlier amount reinstated without a recorded reason. Check the account.",
   "finance.adjust.meaning.documented.credit":
     "Real content: discount or deduction applied by an operator, documented reason — reduces the balance due.",
   "finance.adjust.meaning.documented.debit":

@@ -376,7 +376,7 @@ describe("classifyAdjustmentRows — provenance classification (T-168 parity)", 
     ]);
     expect(doc.provenance).toBe("documented");
     expect(doc.provenanceLabel).toBe("Documenté");
-    expect(doc.meaningLabel).toContain("réduit le solde dû");
+    expect(doc.meaningLabel).toContain("réduit le reste à payer");
 
     const [blank] = classifyAdjustmentRows([
       ledgerRow({ entry_type: "adjustment", entry_number: "adj-2", amount: -50000, description: "   " }),
