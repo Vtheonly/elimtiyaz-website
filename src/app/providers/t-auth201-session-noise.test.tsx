@@ -26,7 +26,7 @@
  *      errors remain surfaced — only the no-session noise was removed).
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 const mocks = vi.hoisted(() => ({
@@ -193,4 +193,24 @@ describe("AUTH-201 — the signed-out state is silent (no error, no noise)", () 
     expect(result.current.error).toBe("relation does not exist");
     expect(errorSpy).toHaveBeenCalled();
   });
+});
+
+it("ignores a profile lookup that returns after sign-out", async () => {
+  mocks.getSession.mockResolvedValue({ data: { session: { user: { id: "former" } } } });
+  mocks.getUser.mockResolvedValue({ data: { user: { id: "former" } } });
+  let resolve!: (data: unknown) => void;
+  const pending = new Promise(done => { resolve = done; });
+  const chain = tableMock(null);
+  chain.maybeSingle = vi.fn(() => pending);
+  mocks.from.mockReturnValue(chain);
+  const { result } = renderAuth();
+  await waitFor(() => expect(chain.maybeSingle).toHaveBeenCalled());
+  await act(async () => {
+    mocks.onAuthStateChange.mock.calls[0][0]("SIGNED_OUT", null);
+    resolve({ data: { id: "previous", status: "pending" }, error: null });
+    await pending;
+  });
+  expect(result.current.state).toBe("unauthenticated");
+  expect(result.current.user).toBeNull();
+  expect(result.current.children).toEqual([]);
 });

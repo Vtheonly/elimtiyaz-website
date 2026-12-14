@@ -107,7 +107,9 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
    * All queries are RLS-protected — a parent can only ever see their own
    * parent row and their own children.
    */
-  const loadProfile = useCallback(async (): Promise<AuthState> => {
+  // Late replies from another account must never repopulate this session.
+  const generation = useRef(0);
+  const loadProfile = useCallback(async (request: number): Promise<AuthState> => {
     if (!supabase) return "unauthenticated";
 
     // AUTH-201 (20th session, 2026-09-02): check the LOCAL session FIRST.
@@ -119,6 +121,7 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
     // ever clicked sign-in (owner-reported console evidence). getSession()
     // is a local read that never throws — no round-trip, no error state.
     const { data: { session } } = await supabase.auth.getSession();
+    if (request !== generation.current) return "unauthenticated";
     if (!session) return "unauthenticated";
 
     // A session exists → validate it server-side (detects revoked users
@@ -131,6 +134,7 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
       data: { user: authUser },
       error: getUserErr,
     } = await supabase.auth.getUser();
+    if (request !== generation.current) return "unauthenticated";
 
     if (getUserErr) {
       console.warn(
@@ -140,7 +144,7 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
       return "unauthenticated";
     }
 
-    if (!authUser) return "unauthenticated";
+    if (!authUser || authUser.id !== session.user.id) return "unauthenticated";
 
     // Fetch the user_profiles row linked to this auth user.
     // The on_auth_user_created trigger (migration 0002) guarantees a row
@@ -150,6 +154,7 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
       .select("*")
       .eq("auth_user_id", authUser.id)
       .maybeSingle();
+    if (request !== generation.current) return "unauthenticated";
 
     if (profileErr) {
       console.error("[auth] error fetching user_profiles:", profileErr);
@@ -189,6 +194,7 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
       .eq("auth_user_id", authUser.id)
       .is("deleted_at", null)
       .maybeSingle();
+    if (request !== generation.current) return "unauthenticated";
 
     if (parentErr) {
       console.error("[auth] error fetching parent:", parentErr);
@@ -207,6 +213,7 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
         .eq("parent_id", (parentRow as ParentRow).id)
         .is("deleted_at", null)
         .order("first_name", { ascending: true });
+      if (request !== generation.current) return "unauthenticated";
 
       if (kidsErr) {
         console.error("[auth] error fetching students:", kidsErr);
@@ -234,6 +241,7 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
       .eq("auth_user_id", authUser.id)
       .is("deleted_at", null)
       .maybeSingle();
+    if (request !== generation.current) return "unauthenticated";
 
     if (selfStudentErr) {
       console.error("[auth] error fetching self student:", selfStudentErr);
@@ -248,6 +256,7 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
         .eq("id", (selfStudent as StudentRow).parent_id)
         .is("deleted_at", null)
         .maybeSingle();
+      if (request !== generation.current) return "unauthenticated";
 
       if (selfParentErr) {
         console.error("[auth] error fetching own parent row:", selfParentErr);
@@ -266,11 +275,23 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
     return "pending";
   }, []);
 
-  const refresh = useCallback(async () => {
-    setState("loading");
-    const next = await loadProfile();
+  const reload = useCallback(async () => {
+    const request = ++generation.current;
+    const next = await loadProfile(request);
+    if (request !== generation.current) return;
+    if (next === "unauthenticated") {
+      setUser(null);
+      setParent(null);
+      setChildrenList([]);
+      profileIdRef.current = null;
+    }
     setState(next);
   }, [loadProfile]);
+
+  const refresh = useCallback(async () => {
+    setState("loading");
+    await reload();
+  }, [reload]);
 
   // T-036 / PUSH-103: attempt FCM auto-registration after the FIRST user
   // gesture. Browsers only allow the permission prompt from a user-initiated
@@ -314,31 +335,27 @@ export function AuthProvider({ children: reactChildren }: { children: ReactNode 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
-    let mounted = true;
-
-    const init = async () => {
-      const next = await loadProfile();
-      if (mounted) setState(next);
-    };
-
-    init();
+    void reload();
 
     const { data: sub } = supabase!.auth.onAuthStateChange((_event, session) => {
       if (!session) {
+        generation.current++;
+        profileIdRef.current = null;
         setUser(null);
         setParent(null);
         setChildrenList([]);
         setState("unauthenticated");
       } else {
-        init();
+        if (_event === "TOKEN_REFRESHED") void reload();
+        else void refresh();
       }
     });
 
     return () => {
-      mounted = false;
+      generation.current++;
       sub.subscription.unsubscribe();
     };
-  }, [loadProfile]);
+  }, [refresh, reload]);
 
   const signInWithGoogle = useCallback(async () => {
     if (!supabase) return;

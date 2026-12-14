@@ -16,7 +16,7 @@ import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "./theme-provider";
 import { LocaleProvider } from "./locale-provider";
-import { AuthProvider } from "./auth-provider";
+import { AuthProvider, useAuth } from "./auth-provider";
 
 /**
  * T-033 (CACHE-100) — freshness safety net for the parent portal.
@@ -40,7 +40,7 @@ export const queryClientDefaultOptions = {
   },
 } as const satisfies NonNullable<ConstructorParameters<typeof QueryClient>[0]>["defaultOptions"];
 
-export function AppProviders({ children }: { children: ReactNode }) {
+function QueryScope({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -48,12 +48,23 @@ export function AppProviders({ children }: { children: ReactNode }) {
       })
   );
 
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}
+
+export function AccountQueries({ children }: { children: ReactNode }) {
+  const { user, parent, state } = useAuth();
+  // Remount the cache and local view state on a principal or family switch.
+  const scope = JSON.stringify([user?.tenant_id, user?.id, parent?.id]);
+  return <QueryScope key={state === "unauthenticated" ? "guest" : scope}>{children}</QueryScope>;
+}
+
+export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider>
       <LocaleProvider>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>{children}</AuthProvider>
-        </QueryClientProvider>
+        <AuthProvider>
+          <AccountQueries>{children}</AccountQueries>
+        </AuthProvider>
       </LocaleProvider>
     </ThemeProvider>
   );
