@@ -17,11 +17,14 @@
  * Defensive: if Supabase isn't configured, the hooks are no-ops.
  */
 
-import { useEffect, useRef } from "react";
-import type { RealtimeChannel } from "@supabase/supabase-js";
+import { useEffect, useEffectEvent } from "react";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/app/providers/auth-provider";
+
+// The open thread and unread badge can subscribe in the same millisecond.
+let nextChannelId = 0;
 
 /**
  * Subscribe to INSERT/UPDATE/DELETE on a table and invalidate the matching
@@ -38,16 +41,19 @@ export function useRealtimeInvalidation(
 ) {
   const qc = useQueryClient();
   const { enabled = true, filter } = options;
-  // T-049: the ref holds a real Supabase RealtimeChannel — typing it as a
-  // structural `{ unsubscribe }` subset broke supabase.removeChannel(ref)
-  // (needs the full RealtimeChannel type).
-  const channelRef = useRef<RealtimeChannel | null>(null);
+  const accountId = useAuth().user?.id;
+  const invalidate = useEffectEvent(() => {
+    for (const prefix of queryKeyPrefixes) {
+      void qc.invalidateQueries({ queryKey: prefix });
+    }
+  });
 
   useEffect(() => {
-    if (!supabase || !enabled) return;
+    const client = supabase;
+    if (!client || !enabled || !accountId) return;
 
-    const channelName = `realtime-${table}-${Date.now()}`;
-    let channel = supabase.channel(channelName);
+    let active = true;
+    const channel = client.channel(`realtime-${table}-${++nextChannelId}`);
 
     const filters: Record<string, unknown> = {
       event: "*",
@@ -56,28 +62,22 @@ export function useRealtimeInvalidation(
     };
     if (filter) filters.filter = filter;
 
-    channel = channel.on("postgres_changes", filters as never, () => {
-      // Invalidate every matching query key prefix.
-      for (const prefix of queryKeyPrefixes) {
-        qc.invalidateQueries({ queryKey: prefix });
-      }
+    channel.on("postgres_changes", filters as never, () => {
+      if (active) invalidate();
     });
 
     channel.subscribe((status) => {
-      if (status !== "SUBSCRIBED") {
+      if (active && status !== "SUBSCRIBED") {
         console.warn(`[realtime] ${table} subscription status:`, status);
       }
     });
 
-    channelRef.current = channel;
-
     return () => {
-      if (channelRef.current && supabase) {
-        supabase.removeChannel(channelRef.current);
-      }
-      channelRef.current = null;
+      // Removal is asynchronous. Ignore deliveries already in flight.
+      active = false;
+      void client.removeChannel(channel);
     };
-  }, [table, enabled, filter]);
+  }, [table, enabled, filter, accountId]);
 }
 
 /**
