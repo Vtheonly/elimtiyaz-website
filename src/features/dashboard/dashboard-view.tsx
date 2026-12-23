@@ -146,17 +146,16 @@ export function DashboardView() {
         </div>
 
         {/* Financial KPIs - Large Grid */}
-        {ledgerEntries.isLoading ? (
+        {ledgerEntries.isLoading || installments.isLoading ? (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <KpiSkeleton key={i} />
             ))}
           </div>
-        ) : ledgerEntries.isError ? (
+        ) : ledgerEntries.isError || installments.isError || !ledgerEntries.data || !installments.data ? (
           <ErrorState
             title={t("common.error.title")}
-            description={t("common.error.network")}
-            onRetry={() => ledgerEntries.refetch()}
+            onRetry={() => { void ledgerEntries.refetch(); void installments.refetch(); }}
           />
         ) : (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -266,6 +265,8 @@ export function DashboardView() {
               />
               {payments.isLoading ? (
                 <ListSkeleton count={3} />
+              ) : payments.isError ? (
+                <ErrorState title={t("common.error.title")} onRetry={() => payments.refetch()} />
               ) : payments.data && payments.data.length > 0 ? (
                 <div className="space-y-3">
                   {payments.data.map((p) => (

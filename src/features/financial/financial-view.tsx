@@ -289,6 +289,16 @@ export function FinancialView() {
     }
   };
 
+  // A failed refetch can retain old query data. Do not mix that snapshot
+  // with current charges, show a settled balance or issue a statement.
+  const sources = [ledgerEntries, familyInstallments, installments, payments, familyPayments];
+  if (sources.some(source => source.isError)) {
+    return <ErrorState title={t("common.error.title")} onRetry={() => {
+      for (const source of new Set(sources.map(item => item.refetch))) void source();
+    }} />;
+  }
+  if (!parentId || sources.some(source => !source.data)) return <ListSkeleton count={4} />;
+
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-8 2xl:max-w-[1440px]">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
