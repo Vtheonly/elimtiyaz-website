@@ -62,8 +62,26 @@ export function useRealtimeInvalidation(
     };
     if (filter) filters.filter = filter;
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let dirty = false;
+    function flush() {
+      timer = undefined;
+      if (!active || !dirty) return;
+      dirty = false;
+      invalidate();
+      timer = setTimeout(flush, 1000);
+    }
+
     channel.on("postgres_changes", filters as never, () => {
-      if (active) invalidate();
+      if (!active) return;
+      // Refresh the first event immediately and the final state once per
+      // burst. Never postpone a refresh indefinitely during a long import.
+      if (timer !== undefined) {
+        dirty = true;
+        return;
+      }
+      invalidate();
+      timer = setTimeout(flush, 1000);
     });
 
     channel.subscribe((status) => {
@@ -75,6 +93,7 @@ export function useRealtimeInvalidation(
     return () => {
       // Removal is asynchronous. Ignore deliveries already in flight.
       active = false;
+      clearTimeout(timer);
       void client.removeChannel(channel);
     };
   }, [table, enabled, filter, accountId]);

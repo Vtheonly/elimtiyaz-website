@@ -27,6 +27,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "@/lib/types/database";
 import { env, isSupabaseConfigured } from "@/lib/env";
 
+import { quotaAwareFetch } from "./quota-fetch";
 const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -35,7 +36,9 @@ const supabaseAnonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  * Returns null if env vars are not configured — callers should handle this.
  */
 export const supabase = isSupabaseConfigured
-  ? createBrowserClient<Database>(supabaseUrl, supabaseAnonKey)
+  ? createBrowserClient<Database>(supabaseUrl, supabaseAnonKey, {
+      global: { fetch: quotaAwareFetch(new URL(supabaseUrl).origin, (input, init) => fetch(input, init)) },
+    })
   : null;
 
 export type SupabaseClient = NonNullable<typeof supabase>;

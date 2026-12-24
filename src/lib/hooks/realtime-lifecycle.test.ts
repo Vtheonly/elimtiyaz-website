@@ -39,12 +39,20 @@ it("isolates simultaneous subscriptions and ignores late callbacks after account
     expect(state.client.invalidateQueries).not.toHaveBeenCalled();
     hook.rerender("latest");
     expect(state.subscriptions.size).toBe(4);
-    [...state.subscriptions.values()][2]();
+    vi.useFakeTimers();
+    const deliver = [...state.subscriptions.values()][2];
+    for (let i = 0; i < 500; i++) deliver();
+    expect(state.client.invalidateQueries).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1000);
+    expect(state.client.invalidateQueries).toHaveBeenCalledTimes(2);
+    deliver();
     expect(state.client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ["latest"] });
   } finally {
     hook.unmount();
+    vi.advanceTimersByTime(2000);
+    vi.useRealTimers();
     clock.mockRestore();
   }
   state.subscriptions.forEach(callback => callback());
-  expect(state.client.invalidateQueries).toHaveBeenCalledTimes(1);
+  expect(state.client.invalidateQueries).toHaveBeenCalledTimes(2);
 });
